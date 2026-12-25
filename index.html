@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy New Year 2027 — A 3D Gift For You</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap');
+
+    :root {
+      --bg-deep: #090514;
+      --bg-mid: #1a0b2e;
+      --rose-glow: #ff4d8d;
+      --gold-glow: #f8d58c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #23103b 0%, #120722 52%, #07030f 100%);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #fff7fb;
+      user-select: none;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    #scene-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #scene-container:active {
+      cursor: grabbing;
+    }
+
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1rem;
+    }
+
+    .pointer-auto {
+      pointer-events: auto;
+    }
+
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(32, 16, 54, 0.72), rgba(16, 8, 30, 0.84));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(248, 213, 140, 0.24);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-pill {
+      background: rgba(24, 12, 42, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 196, 219, 0.22);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #ff5e99 0%, #e11d6b 45%, #f59e0b 100%);
+      box-shadow: 0 10px 30px rgba(255, 77, 141, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 36px rgba(255, 77, 141, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      filter: brightness(1.06);
+    }
+
+    .btn-gold:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .pulse-ring {
+      animation: pulseRing 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 141, 0.48), 0 10px 30px rgba(255, 77, 141, 0.4); }
+      50% { box-shadow: 0 0 0 14px rgba(255, 77, 141, 0), 0 12px 34px rgba(248, 213, 140, 0.42); }
+    }
+
+    .card-enter {
+      animation: cardSlideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(34px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .shimmer-text {
+      background: linear-gradient(90deg, #ffe5ec 0%, #f8d58c 45%, #ff85b3 75%, #ffe5ec 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      to { background-position: 200% center; }
+    }
+
+    .cursor-blink::after {
+      content: '|';
+      margin-left: 2px;
+      color: #f8d58c;
+      animation: blink 0.9s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    /* Post-unbox animated glass card glow & gentle float */
+    .letter-animated {
+      position: relative;
+      background: linear-gradient(145deg, rgba(28, 12, 50, 0.64), rgba(14, 6, 28, 0.78));
+      animation: cardSlideUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+                 cardGlowPulse 4.5s ease-in-out 0.8s infinite;
+    }
+
+    @keyframes cardGlowPulse {
+      0%, 100% {
+        border-color: rgba(248, 213, 140, 0.32);
+        box-shadow:
+          0 20px 55px rgba(0, 0, 0, 0.55),
+          0 0 28px rgba(255, 77, 141, 0.22),
+          inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      }
+      50% {
+        border-color: rgba(255, 118, 174, 0.62);
+        box-shadow:
+          0 24px 65px rgba(0, 0, 0, 0.6),
+          0 0 46px rgba(248, 213, 140, 0.32),
+          inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      }
+    }
+
+    /* Staggered paragraph bloom animation */
+    .letter-para {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+      animation: paraBloom 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes paraBloom {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .letter-finale {
+      background: linear-gradient(135deg, rgba(255, 77, 141, 0.16), rgba(248, 213, 140, 0.14));
+      border: 1px solid rgba(248, 213, 140, 0.32);
+      box-shadow: 0 0 22px rgba(255, 77, 141, 0.18);
+    }
+
+    /* Ambient floating hearts & sparkles overlay after unboxing */
+    #celebration-fx {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .float-particle {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: floatUpSparkle var(--dur, 7s) linear infinite;
+      animation-delay: var(--delay, 0s);
+      filter: drop-shadow(0 0 8px rgba(255, 94, 153, 0.65));
+    }
+
+    @keyframes floatUpSparkle {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.6) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.78;
+      }
+      85% {
+        opacity: 0.55;
+      }
+      100% {
+        transform: translateY(-108vh) translateX(var(--drift, 30px)) scale(1.15) rotate(var(--rot, 25deg));
+        opacity: 0;
+      }
+    }
+
+    /* Custom subtle scrollbar for message area on very small screens */
+    .soft-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .soft-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+    }
+    .soft-scroll::-webkit-scrollbar-thumb {
+      background: rgba(248, 213, 140, 0.35);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="scene-container" aria-label="Interactive 3D New Year 2027 Gift Box"></div>
+  <!-- Ambient Floating Hearts & Sparkles Layer (Active after unboxing) -->
+  <div id="celebration-fx" class="hidden" aria-hidden="true"></div>
+
+  <!-- Floating UI Overlay -->
+  <div class="ui-layer sm:p-6">
+    <!-- Top Header Bar -->
+    <header class="flex items-center justify-between gap-2 w-full max-w-5xl mx-auto">
+      <div class="pointer-auto glass-pill rounded-full px-3.5 py-1.5 flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-pink-400 animate-pulse"></span>
+        <span class="text-xs sm:text-sm font-medium tracking-wide text-pink-100">New Year 2027</span>
+        <span id="countdown-pill" class="hidden sm:inline-block text-xs text-amber-200/90 border-l border-white/15 pl-2.5 font-mono">
+          Counting down...
+        </span>
+      </div>
+
+      <div class="pointer-auto flex items-center gap-2">
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          class="glass-pill hover:bg-white/10 transition rounded-full p-2.5 text-pink-100 flex items-center gap-1.5 text-xs sm:text-sm sm:px-3.5"
+          aria-label="Toggle music box sound"
+        >
+          <i id="sound-icon-on" data-lucide="volume-2" class="w-4 h-4 hidden text-amber-300"></i>
+          <i id="sound-icon-off" data-lucide="volume-x" class="w-4 h-4 text-pink-200/80"></i>
+          <span id="sound-label" class="hidden sm:inline">Sound Off</span>
+        </button>
+
+        <button
+          id="open-customize-btn"
+          type="button"
+          class="glass-pill hover:bg-white/10 transition rounded-full p-2.5 sm:px-3.5 text-pink-100 flex items-center gap-1.5 text-xs sm:text-sm"
+          aria-label="Personalize gift message"
+        >
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+          <span class="hidden sm:inline">Personalize</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center / Post-Unbox Personal Message Card -->
+    <main class="flex-1 flex items-center justify-center my-3 overflow-hidden">
+      <!-- Pre-Unbox Floating Title (Top-Center above box) -->
+      <div id="pre-unbox-header" class="self-start mt-2 sm:mt-4 text-center max-w-lg mx-auto transition-all duration-700">
+        <p class="text-xs sm:text-sm uppercase tracking-[0.26em] text-amber-200/85 mb-1.5 font-medium">
+          A Special Surprise For <span id="hero-recipient-name">Meri Pyaari Mahiii</span>
+        </p>
+        <h1 class="font-serif-display text-3xl sm:text-5xl font-bold shimmer-text leading-tight drop-shadow">
+          Happy New Year 2027
+        </h1>
+        <p id="mobile-countdown" class="sm:hidden text-xs text-amber-200/85 font-mono mt-1.5"></p>
+      </div>
+
+      <!-- Post-Unbox Love Letter Card (Wide No-Scroll Spread) -->
+      <section
+        id="letter-card"
+        class="hidden pointer-auto glass-panel letter-animated rounded-3xl w-full max-w-5xl mx-auto px-4 py-3.5 sm:px-6 sm:py-4 flex flex-col gap-2.5"
+        aria-live="polite"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-400/30 text-[10px] uppercase tracking-widest text-pink-200">
+              <i data-lucide="heart" class="w-3 h-3 fill-pink-400 text-pink-400 animate-pulse"></i>
+              <span>2027 With You</span>
+            </div>
+            <h2 class="font-serif-display text-lg sm:text-2xl font-bold shimmer-text leading-tight">
+              Happy 2027, <span id="letter-recipient-name">Meri Pyaari Mahiii</span>
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- Compact Tabs: Letter vs 2027 Promises -->
+            <div class="flex items-center gap-1 p-0.5 rounded-xl bg-black/30 border border-white/10">
+              <button
+                id="tab-letter-btn"
+                type="button"
+                class="py-1 px-2.5 rounded-lg text-[11px] sm:text-xs font-medium transition bg-gradient-to-r from-pink-500/40 to-amber-500/30 text-white border border-pink-300/30"
+              >
+                Love Letter
+              </button>
+              <button
+                id="tab-promises-btn"
+                type="button"
+                class="py-1 px-2.5 rounded-lg text-[11px] sm:text-xs font-medium transition text-pink-200/75 hover:text-white"
+              >
+                2027 Promises
+              </button>
+            </div>
+
+            <button
+              id="minimize-letter-btn"
+              type="button"
+              class="rounded-full p-1.5 text-pink-200/75 hover:text-white hover:bg-white/10 transition"
+              title="Minimize letter to view 3D hearts"
+              aria-label="Minimize letter"
+            >
+              <i data-lucide="chevron-down" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Personal Message (Full-Screen No-Scroll 2-Column Animated Layout) -->
+        <div id="panel-letter" class="space-y-2">
+          <div
+            id="typed-message"
+            class="grid grid-cols-1 md:grid-cols-2 gap-x-5 gap-y-1.5 text-[11px] sm:text-[12px] lg:text-[13px] leading-[1.42] text-pink-50/95"
+          ></div>
+          <div class="pt-1.5 border-t border-white/10 flex items-center justify-between text-xs">
+            <span class="text-pink-200/75 italic">Forever yours,</span>
+            <span id="letter-sender-name" class="font-serif-display text-sm sm:text-base text-amber-200 font-semibold">Always Yours</span>
+          </div>
+        </div>
+
+        <!-- Tab 2: Interactive 2027 Promises Carousel + Special Promise -->
+        <div id="panel-promises" class="hidden flex-col gap-3">
+          <div class="text-center">
+            <p class="text-xs sm:text-sm font-semibold tracking-wide text-amber-200">
+              ❤️ 2027 Promises – Forever With You ♾️
+            </p>
+          </div>
+
+          <div class="rounded-2xl bg-gradient-to-br from-pink-500/15 via-purple-500/15 to-amber-400/15 border border-pink-300/25 px-5 py-4 text-center min-h-[125px] flex flex-col items-center justify-center gap-2 transition-all">
+            <span id="promise-counter" class="text-[11px] uppercase tracking-[0.2em] text-amber-200/85">Promise 1 of 6</span>
+            <p id="promise-text" class="font-serif-display text-base sm:text-lg text-white leading-relaxed max-w-3xl"></p>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button
+              id="prev-promise-btn"
+              type="button"
+              class="glass-pill hover:bg-white/10 transition rounded-xl px-3.5 py-2 text-xs sm:text-sm text-pink-100 flex items-center gap-1"
+            >
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Prev</span>
+            </button>
+            <button
+              id="send-heart-promise-btn"
+              type="button"
+              class="rounded-xl px-3.5 py-2 text-xs sm:text-sm bg-pink-500/25 hover:bg-pink-500/35 border border-pink-400/40 text-pink-100 flex items-center gap-1.5 transition"
+            >
+              <i data-lucide="heart" class="w-4 h-4 fill-pink-400 text-pink-400"></i>
+              <span>Send a Heart</span>
+            </button>
+            <button
+              id="next-promise-btn"
+              type="button"
+              class="glass-pill hover:bg-white/10 transition rounded-xl px-3.5 py-2 text-xs sm:text-sm text-pink-100 flex items-center gap-1"
+            >
+              <span>Next</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="letter-finale rounded-2xl px-4 py-3 text-center space-y-1">
+            <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.16em] text-amber-200">
+              💌 One Special Promise
+            </p>
+            <p class="text-xs sm:text-sm text-pink-50/95 leading-relaxed">
+              "Mahiii, main perfect hone ka promise nahi karta, lekin har din apne aap ko behtar banane aur humare rishte ko pyaar se sambhalne ka promise karta hoon. Mujhe tumhare saath sirf 2027 nahi, balki apni poori zindagi ke har naye saal ki shuruaat karni hai. Meri Baccha, aaj bhi tum, kal bhi tum aur aane wale har kal mein bhi bas tum. 🥹❤️🧿"
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="w-full max-w-3xl mx-auto flex flex-col items-center gap-2.5 pb-1">
+      <!-- Pre-Unbox CTA -->
+      <div id="pre-unbox-controls" class="pointer-auto flex flex-col items-center gap-2.5">
+        <button
+          id="unwrap-btn"
+          type="button"
+          class="btn-gold pulse-ring rounded-full px-7 py-3.5 text-sm sm:text-base font-semibold text-white flex items-center gap-2.5 tracking-wide"
+        >
+          <i data-lucide="gift" class="w-5 h-5"></i>
+          <span>Unwrap Your 2027 Gift</span>
+        </button>
+        <p class="text-[11px] sm:text-xs text-pink-200/70 tracking-wide">
+          Tap the 3D gift box or button • Drag anywhere to rotate
+        </p>
+      </div>
+
+      <!-- Post-Unbox Action Bar -->
+      <div id="post-unbox-controls" class="hidden pointer-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <button
+          id="celebrate-btn"
+          type="button"
+          class="btn-gold rounded-full px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-semibold text-white flex items-center gap-2"
+        >
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>More Hearts & Confetti</span>
+        </button>
+
+        <button
+          id="toggle-letter-btn"
+          type="button"
+          class="glass-pill hover:bg-white/10 transition rounded-full px-4 py-2.5 text-xs sm:text-sm font-medium text-pink-100 flex items-center gap-2"
+        >
+          <i data-lucide="mail-open" class="w-4 h-4 text-amber-300"></i>
+          <span id="toggle-letter-label">Hide Letter</span>
+        </button>
+
+        <button
+          id="rewrap-btn"
+          type="button"
+          class="glass-pill hover:bg-white/10 transition rounded-full px-4 py-2.5 text-xs sm:text-sm font-medium text-pink-100 flex items-center gap-2"
+        >
+          <i data-lucide="rotate-ccw" class="w-4 h-4 text-pink-300"></i>
+          <span>Wrap Again</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Personalize Modal -->
+  <div
+    id="customize-modal"
+    class="hidden fixed inset-0 z-30 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="customize-title"
+  >
+    <div class="glass-panel rounded-3xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="customize-title" class="font-serif-display text-xl font-bold text-amber-200">
+          Personalize Your 2027 Gift
+        </h3>
+        <button
+          id="close-customize-btn"
+          type="button"
+          class="rounded-full p-1.5 text-pink-200/75 hover:text-white hover:bg-white/10 transition"
+          aria-label="Close modal"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="customize-form" class="space-y-3.5">
+        <div>
+          <label for="input-recipient" class="block text-xs font-medium text-pink-200/90 mb-1">
+            Her Name (or Nickname)
+          </label>
+          <input
+            id="input-recipient"
+            type="text"
+            maxlength="40"
+            placeholder="e.g., My Love, Ananya, Princess"
+            class="w-full rounded-xl bg-black/35 border border-pink-300/25 px-3.5 py-2.5 text-sm text-white placeholder-pink-200/40 focus:outline-none focus:border-amber-300"
+          />
+        </div>
+
+        <div>
+          <label for="input-sender" class="block text-xs font-medium text-pink-200/90 mb-1">
+            Your Name
+          </label>
+          <input
+            id="input-sender"
+            type="text"
+            maxlength="40"
+            placeholder="e.g., Yours Forever"
+            class="w-full rounded-xl bg-black/35 border border-pink-300/25 px-3.5 py-2.5 text-sm text-white placeholder-pink-200/40 focus:outline-none focus:border-amber-300"
+          />
+        </div>
+
+        <div>
+          <label for="input-message" class="block text-xs font-medium text-pink-200/90 mb-1">
+            Personal New Year 2027 Message
+          </label>
+          <textarea
+            id="input-message"
+            rows="5"
+            maxlength="4000"
+            class="w-full rounded-xl bg-black/35 border border-pink-300/25 px-3.5 py-2.5 text-sm text-white placeholder-pink-200/40 focus:outline-none focus:border-amber-300 resize-none"
+          ></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            id="reset-default-btn"
+            type="button"
+            class="rounded-xl px-3.5 py-2 text-xs font-medium text-pink-200/80 hover:text-white hover:bg-white/10 transition"
+          >
+            Reset Default
+          </button>
+          <button
+            type="submit"
+            class="btn-gold rounded-xl px-5 py-2 text-xs sm:text-sm font-semibold text-white"
+          >
+            Save & Apply
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed top-16 left-1/2 -translate-x-1/2 z-40 glass-pill px-4 py-2 rounded-full text-xs sm:text-sm text-amber-100 opacity-0 pointer-events-none transition-all duration-300"
+  ></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Default Content & State ---
+      const STORAGE_KEY = 'ny2027_gift_customization_v2';
+      const DEFAULT_CONFIG = {
+        recipient: 'Meri Pyaari Mahiii',
+        sender: 'Always Yours',
+        message:
+          "❤️✨ Happy New Year 2027, Meri Pyaari Mahiii! 🥹💗\nMeri Baccha, ❤️🫶🏻\n\nPata hai, 2026 ka December mere liye hamesha special rahega, kyunki isi mahine tum meri life mein aayi. Mujhe nahi pata tha ki saal ke aakhiri dino mein mujhe koi itna special mil jayega, jo itne kam waqt mein mere dil ke itne kareeb aa jayega. 🥺❤️\n\nBaccha, tumse milne ke baad ab meri har chhoti si khushi mein tum shamil ho. Tumhari baatein, tumhari smile, tumhara gussa, tumhari shararatein aur tumhara mujhe pareshan karna, sab kuch bahut pyaara lagta hai. Kabhi-kabhi sochta hoon ki itni jaldi koi insaan itna important kaise ban sakta hai. ❤️\n\nMain tumse ek baat kehna chahta hoon, mujhe tumhare saath sirf achhe din nahi bitane, balki tumhare saath har tarah ke din jeene hain. Jab tum khush ho toh tumhari khushi mein khush hona hai, jab tum udaas ho toh tumhe samajhna hai, jab tum gussa ho toh tumhe pyaar se manana hai aur jab kabhi cheezein theek na hon toh tumhara saath nahi chhodna hai. 🫂💕\n\nMain ye nahi kehta ki humare beech kabhi narazgi ya arguments nahi honge, lekin itna zaroor chahta hoon ki chahe kuch bhi ho, hum ek-dusre se baat karke har problem solve karein. Kabhi ego ko apne rishte se bada na hone dein aur ek-dusre ki feelings ki hamesha respect karein. 🧿❤️\n\nMeri sabse pyaari wish hai ki 2027 hi nahi, balki aane wale har saal mein tum mere saath raho. Main tumhare saath hazaaron memories banana chahta hoon, tumhare saath hasna chahta hoon, tumhe har chhoti-badi baat batana chahta hoon aur zindagi ke har khoobsurat mod par tumhara haath thaam kar chalna chahta hoon.\n\nBaccha, mujhe tumhare saath sirf ek khoobsurat shuruaat nahi, balki ek khoobsurat poori zindagi chahiye. 🥹❤️\n\nThank you meri life mein aane ke liye, Mahiii. Tum mere liye bahut special ho aur main dil se chahta hoon ki tum hamesha khush raho. Tumhari aankhon mein kabhi aansu aayein bhi toh tumhe ye ehsaas rahe ki tumhare saath koi hai jo tumhari parwah karta hai. ❤️\n\nBas ek hi dua hai, hamara ye rishta waqt ke saath aur gehra hota rahe. Hum ek-dusre ko samjhein, respect karein, trust karein aur har situation mein ek-dusre ka saath nibhayein. ♾️💗\n\nI Love You So So Much, Meri Mahiii, Meri Baccha! 😘❤️\nOnce Again, Happy New Year 2027! 🎀✨\nTum meri 2026 ki sabse pyaari surprise ho aur meri dua hai ki tum meri aane wali poori zindagi ka sabse khoobsurat hissa bano. 🥹❤️🧿"
+      };
+
+      const PROMISES = [
+        'Zindagi ke har mausam mein tumhara haath thaam kar chalne ka promise, chahe waqt achha ho ya mushkil, main hamesha tumhara saath nibhaunga.',
+        'Tumhari har chhoti-badi baat sunne, tumhari feelings samajhne aur bina kuch kahe bhi tumhe samajhne ki poori koshish karunga.',
+        'Tumhare saath dher saari beautiful memories banane ka promise, har smile, har hasi aur har special moment ko apne dil mein sambhal kar rakhunga.',
+        'Kabhi apne ego ko humare pyaar se bada nahi hone dunga. Narazgi ho ya misunderstanding, har baar baat karke sab theek karne ki koshish karunga.',
+        'Tumhare har dream mein tumhara support banunga, tumhari success mein sabse zyada khush hounga aur tumhare difficult days mein tumhara sahara banunga.',
+        'Har guzarte din ke saath tumhe aur zyada pyaar karne ka promise. Sirf 2027 nahi, balki zindagi ke har aane wale saal mein tumhe hi choose karna chahta hoon. ❤️♾️'
+      ];
+
+      let config = loadConfig();
+      let isOpened = false;
+      let isOpening = false;
+      let letterVisible = false;
+      let promiseIndex = 0;
+      let typingTimer = null;
+      let countdownTimer = null;
+      let toastTimer = null;
+
+      // --- DOM References ---
+      const container = document.getElementById('scene-container');
+      const heroRecipientName = document.getElementById('hero-recipient-name');
+      const letterRecipientName = document.getElementById('letter-recipient-name');
+      const letterSenderName = document.getElementById('letter-sender-name');
+      const typedMessageEl = document.getElementById('typed-message');
+      const preUnboxHeader = document.getElementById('pre-unbox-header');
+      const preUnboxControls = document.getElementById('pre-unbox-controls');
+      const postUnboxControls = document.getElementById('post-unbox-controls');
+      const letterCard = document.getElementById('letter-card');
+      const unwrapBtn = document.getElementById('unwrap-btn');
+      const celebrateBtn = document.getElementById('celebrate-btn');
+      const toggleLetterBtn = document.getElementById('toggle-letter-btn');
+      const toggleLetterLabel = document.getElementById('toggle-letter-label');
+      const minimizeLetterBtn = document.getElementById('minimize-letter-btn');
+      const rewrapBtn = document.getElementById('rewrap-btn');
+
+      const tabLetterBtn = document.getElementById('tab-letter-btn');
+      const tabPromisesBtn = document.getElementById('tab-promises-btn');
+      const panelLetter = document.getElementById('panel-letter');
+      const panelPromises = document.getElementById('panel-promises');
+      const promiseCounter = document.getElementById('promise-counter');
+      const promiseText = document.getElementById('promise-text');
+      const prevPromiseBtn = document.getElementById('prev-promise-btn');
+      const nextPromiseBtn = document.getElementById('next-promise-btn');
+      const sendHeartPromiseBtn = document.getElementById('send-heart-promise-btn');
+
+      const soundToggleBtn = document.getElementById('sound-toggle-btn');
+      const soundIconOn = document.getElementById('sound-icon-on');
+      const soundIconOff = document.getElementById('sound-icon-off');
+      const soundLabel = document.getElementById('sound-label');
+
+      const openCustomizeBtn = document.getElementById('open-customize-btn');
+      const closeCustomizeBtn = document.getElementById('close-customize-btn');
+      const customizeModal = document.getElementById('customize-modal');
+      const customizeForm = document.getElementById('customize-form');
+      const inputRecipient = document.getElementById('input-recipient');
+      const inputSender = document.getElementById('input-sender');
+      const inputMessage = document.getElementById('input-message');
+      const resetDefaultBtn = document.getElementById('reset-default-btn');
+      const countdownPill = document.getElementById('countdown-pill');
+      const mobileCountdown = document.getElementById('mobile-countdown');
+      const toastEl = document.getElementById('toast');
+      const celebrationFx = document.getElementById('celebration-fx');
+      let ambientCelebrateTimer = null;
+
+      function loadConfig() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            return {
+              recipient: (parsed.recipient || DEFAULT_CONFIG.recipient).trim(),
+              sender: (parsed.sender || DEFAULT_CONFIG.sender).trim(),
+              message: (parsed.message || DEFAULT_CONFIG.message).trim()
+            };
+          }
+        } catch (e) {
+          // Storage blocked in sandboxed iframe; fall back to defaults
+        }
+        return Object.assign({}, DEFAULT_CONFIG);
+      }
+
+      function saveConfig(next) {
+        config = next;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        } catch (e) {
+          // Ignore storage error
+        }
+        applyConfigToUI();
+      }
+
+      function applyConfigToUI() {
+        heroRecipientName.textContent = config.recipient;
+        letterRecipientName.textContent = config.recipient;
+        letterSenderName.textContent = config.sender;
+        if (isOpened) {
+          startTypewriter(config.message);
+        }
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, 2400);
+      }
+
+      // --- Countdown to Jan 1, 2027 ---
+      function updateCountdown() {
+        const target = new Date('2027-01-01T00:00:00').getTime();
+        const now = Date.now();
+        const diff = target - now;
+
+        let text = 'Welcome to 2027';
+        if (diff > 0) {
+          const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+          const mins = Math.floor((diff / (1000 * 60)) % 60);
+          const secs = Math.floor((diff / 1000) % 60);
+          text = `${days}d ${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s to 2027`;
+        }
+        countdownPill.textContent = text;
+        mobileCountdown.textContent = text;
+      }
+
+      // --- Synthesized Web Audio Music Box & Chimes ---
+      let audioCtx = null;
+      let soundEnabled = false;
+      let melodyInterval = null;
+      let melodyStep = 0;
+
+      // Gentle romantic music-box notes (C major / A minor warm arpeggio)
+      const MELODY_NOTES = [523.25, 659.25, 783.99, 987.77, 880.0, 659.25, 783.99, 587.33];
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playBellNote(freq, duration, volume, delaySec) {
+        if (!soundEnabled || !audioCtx) return;
+        const startTime = audioCtx.currentTime + (delaySec || 0);
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, startTime);
+
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, startTime);
+
+        const overtoneGain = audioCtx.createGain();
+        overtoneGain.gain.setValueAtTime(0.18, startTime);
+
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.exponentialRampToValueAtTime(volume || 0.08, startTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + (duration || 1.4));
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(startTime);
+        overtone.start(startTime);
+        osc.stop(startTime + (duration || 1.4) + 0.05);
+        overtone.stop(startTime + (duration || 1.4) + 0.05);
+      }
+
+      function playUnboxFanfare() {
+        if (!soundEnabled) return;
+        ensureAudio();
+        const chord = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+        chord.forEach((n, idx) => {
+          playBellNote(n, 1.8, 0.09, idx * 0.085);
+        });
+      }
+
+      function playSparkleChime() {
+        if (!soundEnabled) return;
+        ensureAudio();
+        const sparkle = [880, 1174.66, 1318.5, 1760];
+        sparkle.forEach((n, idx) => {
+          playBellNote(n, 0.9, 0.055, idx * 0.055);
+        });
+      }
+
+      function startAmbientMelody() {
+        if (melodyInterval) clearInterval(melodyInterval);
+        melodyInterval = setInterval(() => {
+          if (!soundEnabled) return;
+          const note = MELODY_NOTES[melodyStep % MELODY_NOTES.length];
+          melodyStep += 1;
+          playBellNote(note, 1.6, 0.035, 0);
+        }, 1250);
+      }
+
+      function setSoundEnabled(nextState) {
+        soundEnabled = nextState;
+        if (soundEnabled) {
+          ensureAudio();
+          soundIconOn.classList.remove('hidden');
+          soundIconOff.classList.add('hidden');
+          soundLabel.textContent = 'Sound On';
+          playSparkleChime();
+          startAmbientMelody();
+        } else {
+          soundIconOn.classList.add('hidden');
+          soundIconOff.classList.remove('hidden');
+          soundLabel.textContent = 'Sound Off';
+          if (melodyInterval) {
+            clearInterval(melodyInterval);
+            melodyInterval = null;
+          }
+        }
+      }
+
+      // --- Three.js 3D Scene ---
+      let scene, camera, renderer;
+      let giftGroup, lidGroup, bowGroup, boxLight, innerGlowMesh;
+      let starPoints, floatingHearts = [], sparkleParticles = [];
+      let raycaster, pointer;
+      let animFrameId = null;
+      let clock = new THREE.Clock();
+
+      // Interactive camera orbit state
+      let targetRotY = 0.35;
+      let targetRotX = 0.16;
+      let currentRotY = 0.35;
+      let currentRotX = 0.16;
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let pointerDownX = 0;
+      let pointerDownY = 0;
+
+      // Unboxing animation progress (0 = closed, 1 = fully open)
+      let openProgress = 0;
+      let targetOpenProgress = 0;
+      let wiggleTime = 0;
+
+      function createHeartGeometry() {
+        const shape = new THREE.Shape();
+        const x = 0;
+        const y = 0;
+        shape.moveTo(x, y + 0.25);
+        shape.bezierCurveTo(x, y + 0.25, x - 0.05, y, x - 0.25, y);
+        shape.bezierCurveTo(x - 0.55, y, x - 0.55, y + 0.35, x - 0.55, y + 0.35);
+        shape.bezierCurveTo(x - 0.55, y + 0.55, x - 0.35, y + 0.77, x, y + 0.95);
+        shape.bezierCurveTo(x + 0.35, y + 0.77, x + 0.55, y + 0.55, x + 0.55, y + 0.35);
+        shape.bezierCurveTo(x + 0.55, y + 0.35, x + 0.55, y, x + 0.25, y);
+        shape.bezierCurveTo(x + 0.1, y, x, y + 0.25, x, y + 0.25);
+
+        const extrudeSettings = {
+          depth: 0.22,
+          bevelEnabled: true,
+          bevelSegments: 4,
+          steps: 1,
+          bevelSize: 0.07,
+          bevelThickness: 0.07
+        };
+
+        const geom = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+        geom.center();
+        // Flip right-side up
+        geom.rotateZ(Math.PI);
+        return geom;
+      }
+
+      let sharedHeartGeometry = null;
+
+      function initThreeScene() {
+        if (typeof THREE === 'undefined') return;
+
+        scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x120722, 0.032);
+
+        const width = container.clientWidth || window.innerWidth;
+        const height = container.clientHeight || window.innerHeight;
+
+        camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 100);
+        camera.position.set(0, 1.35, 7.6);
+        camera.lookAt(0, 0.15, 0);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+        container.appendChild(renderer.domElement);
+
+        raycaster = new THREE.Raycaster();
+        pointer = new THREE.Vector2();
+        sharedHeartGeometry = createHeartGeometry();
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffd6e8, 0.65);
+        scene.add(ambientLight);
+
+        const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.35);
+        keyLight.position.set(4, 7, 5);
+        keyLight.castShadow = true;
+        scene.add(keyLight);
+
+        const rimPink = new THREE.PointLight(0xff3d8b, 2.2, 16);
+        rimPink.position.set(-4.5, 2.5, -3);
+        scene.add(rimPink);
+
+        const rimGold = new THREE.PointLight(0xf8d58c, 1.6, 16);
+        rimGold.position.set(4.5, -1.5, 3);
+        scene.add(rimGold);
+
+        buildStarfield();
+        buildGiftBox();
+        buildAmbientSparkles();
+        bindCanvasEvents();
+
+        window.addEventListener('resize', onWindowResize);
+        animate();
+      }
+
+      function buildStarfield() {
+        const starCount = 420;
+        const positions = new Float32Array(starCount * 3);
+        const colors = new Float32Array(starCount * 3);
+        const palette = [
+          new THREE.Color(0xfff1d0),
+          new THREE.Color(0xff99c8),
+          new THREE.Color(0xd8b4fe),
+          new THREE.Color(0xffffff)
+        ];
+
+        for (let i = 0; i < starCount; i++) {
+          const r = 10 + Math.random() * 24;
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+          positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+          positions[i * 3 + 2] = r * Math.cos(phi);
+
+          const c = palette[i % palette.length];
+          colors[i * 3] = c.r;
+          colors[i * 3 + 1] = c.g;
+          colors[i * 3 + 2] = c.b;
+        }
+
+        const geom = new THREE.BufferGeometry();
+        geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const mat = new THREE.PointsMaterial({
+          size: 0.14,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.85,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+
+        starPoints = new THREE.Points(geom, mat);
+        scene.add(starPoints);
+      }
+
+      function buildGiftBox() {
+        giftGroup = new THREE.Group();
+        giftGroup.position.set(0, -0.35, 0);
+        scene.add(giftGroup);
+
+        const velvetMat = new THREE.MeshStandardMaterial({
+          color: 0x9d174d,
+          roughness: 0.36,
+          metalness: 0.18
+        });
+
+        const darkInsideMat = new THREE.MeshStandardMaterial({
+          color: 0x3b0724,
+          roughness: 0.8,
+          metalness: 0.1
+        });
+
+        const goldRibbonMat = new THREE.MeshStandardMaterial({
+          color: 0xf8d58c,
+          emissive: 0x5c3a00,
+          emissiveIntensity: 0.25,
+          roughness: 0.22,
+          metalness: 0.85
+        });
+
+        // Base box
+        const baseGeo = new THREE.BoxGeometry(2.15, 1.75, 2.15);
+        const baseMesh = new THREE.Mesh(baseGeo, velvetMat);
+        baseMesh.position.y = 0;
+        baseMesh.castShadow = true;
+        baseMesh.receiveShadow = true;
+        giftGroup.add(baseMesh);
+
+        // Dark top recess to simulate hollow interior when lid opens
+        const recessGeo = new THREE.PlaneGeometry(1.92, 1.92);
+        const recessMesh = new THREE.Mesh(recessGeo, darkInsideMat);
+        recessMesh.rotation.x = -Math.PI / 2;
+        recessMesh.position.y = 0.881;
+        giftGroup.add(recessMesh);
+
+        // Glowing golden core inside the box
+        const glowGeo = new THREE.CircleGeometry(0.92, 32);
+        const glowMat = new THREE.MeshBasicMaterial({
+          color: 0xffd27d,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide
+        });
+        innerGlowMesh = new THREE.Mesh(glowGeo, glowMat);
+        innerGlowMesh.rotation.x = -Math.PI / 2;
+        innerGlowMesh.position.y = 0.89;
+        giftGroup.add(innerGlowMesh);
+
+        // Point light inside box that intensifies on open
+        boxLight = new THREE.PointLight(0xffb86c, 0.2, 9);
+        boxLight.position.set(0, 1.0, 0);
+        giftGroup.add(boxLight);
+
+        // Vertical Gold Ribbons on base
+        const ribbonBand1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.77, 0.32), goldRibbonMat);
+        const ribbonBand2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.77, 2.2), goldRibbonMat);
+        giftGroup.add(ribbonBand1);
+        giftGroup.add(ribbonBand2);
+
+        // Lid Group (pivots & lifts upward when opened)
+        lidGroup = new THREE.Group();
+        lidGroup.position.set(0, 0.96, 0);
+        giftGroup.add(lidGroup);
+
+        const lidMat = new THREE.MeshStandardMaterial({
+          color: 0xbe185d,
+          roughness: 0.32,
+          metalness: 0.22
+        });
+
+        const lidMesh = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.44, 2.34), lidMat);
+        lidMesh.castShadow = true;
+        lidGroup.add(lidMesh);
+
+        const lidRibbon1 = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.46, 0.34), goldRibbonMat);
+        const lidRibbon2 = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.46, 2.38), goldRibbonMat);
+        lidGroup.add(lidRibbon1);
+        lidGroup.add(lidRibbon2);
+
+        // 3D Sculpted Bow on top of the lid
+        bowGroup = new THREE.Group();
+        bowGroup.position.set(0, 0.34, 0);
+        lidGroup.add(bowGroup);
+
+        const loopGeo = new THREE.TorusGeometry(0.34, 0.085, 16, 36);
+        const loopPositions = [
+          { x: -0.34, z: 0, ry: 0.25, rz: 0.45 },
+          { x: 0.34, z: 0, ry: -0.25, rz: -0.45 },
+          { x: 0, z: -0.34, ry: Math.PI / 2 + 0.2, rz: 0.45 },
+          { x: 0, z: 0.34, ry: Math.PI / 2 - 0.2, rz: -0.45 }
+        ];
+
+        loopPositions.forEach((p) => {
+          const loop = new THREE.Mesh(loopGeo, goldRibbonMat);
+          loop.position.set(p.x, 0.14, p.z);
+          loop.rotation.set(0, p.ry, p.rz);
+          loop.scale.set(1.1, 0.72, 0.65);
+          bowGroup.add(loop);
+        });
+
+        // Center bow knot
+        const knot = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 20), goldRibbonMat);
+        knot.position.y = 0.08;
+        bowGroup.add(knot);
+      }
+
+      function buildAmbientSparkles() {
+        const geo = new THREE.OctahedronGeometry(0.055, 0);
+        const colors = [0xf8d58c, 0xff77b0, 0xffe5ec];
+        for (let i = 0; i < 24; i++) {
+          const mat = new THREE.MeshBasicMaterial({
+            color: colors[i % colors.length],
+            transparent: true,
+            opacity: 0.75
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          const angle = Math.random() * Math.PI * 2;
+          const radius = 1.9 + Math.random() * 2.4;
+          mesh.position.set(
+            Math.cos(angle) * radius,
+            (Math.random() - 0.5) * 3.4,
+            Math.sin(angle) * radius
+          );
+          mesh.userData = {
+            angle,
+            radius,
+            speed: 0.22 + Math.random() * 0.35,
+            baseY: mesh.position.y,
+            phase: Math.random() * Math.PI * 2
+          };
+          scene.add(mesh);
+          sparkleParticles.push(mesh);
+        }
+      }
+
+      function spawnGlowingHearts(count) {
+        if (!scene || !sharedHeartGeometry) return;
+        const heartColors = [
+          { color: 0xff3b82, emissive: 0xd81b60 },
+          { color: 0xff7eb3, emissive: 0xff2e7a },
+          { color: 0xf8d58c, emissive: 0xd97706 },
+          { color: 0xf472b6, emissive: 0xbe185d }
+        ];
+
+        for (let i = 0; i < count; i++) {
+          const palette = heartColors[i % heartColors.length];
+          const mat = new THREE.MeshStandardMaterial({
+            color: palette.color,
+            emissive: palette.emissive,
+            emissiveIntensity: 0.75,
+            roughness: 0.2,
+            metalness: 0.35,
+            transparent: true,
+            opacity: 0.96
+          });
+
+          const heart = new THREE.Mesh(sharedHeartGeometry, mat);
+          const scale = 0.22 + Math.random() * 0.28;
+          heart.scale.set(scale, scale, scale);
+
+          // Start inside the gift box
+          heart.position.set(
+            (Math.random() - 0.5) * 0.7,
+            0.35,
+            (Math.random() - 0.5) * 0.7
+          );
+
+          const angle = Math.random() * Math.PI * 2;
+          const spread = 1.3 + Math.random() * 2.6;
+
+          heart.userData = {
+            vx: Math.cos(angle) * spread * 0.018,
+            vy: 0.032 + Math.random() * 0.034,
+            vz: Math.sin(angle) * spread * 0.018,
+            orbitAngle: angle,
+            orbitRadius: 1.6 + Math.random() * 2.4,
+            targetY: 0.4 + Math.random() * 2.9,
+            spinSpeed: (Math.random() - 0.5) * 0.035,
+            bobPhase: Math.random() * Math.PI * 2,
+            baseScale: scale,
+            age: 0,
+            settled: false
+          };
+
+          scene.add(heart);
+          floatingHearts.push(heart);
+        }
+
+        // Keep total hearts bounded for smooth 60fps on mobile
+        const MAX_HEARTS = 42;
+        while (floatingHearts.length > MAX_HEARTS) {
+          const oldest = floatingHearts.shift();
+          scene.remove(oldest);
+          if (oldest.material) oldest.material.dispose();
+        }
+      }
+
+      function clearFloatingHearts() {
+        floatingHearts.forEach((h) => {
+          scene.remove(h);
+          if (h.material) h.material.dispose();
+        });
+        floatingHearts = [];
+      }
+
+      function launchConfettiBurst() {
+        if (typeof confetti !== 'function') return;
+        const colors = ['#ff4d8d', '#f8d58c', '#ffe5ec', '#c084fc', '#fb7185'];
+
+        confetti({
+          particleCount: 75,
+          spread: 78,
+          origin: { y: 0.62 },
+          colors
+        });
+
+        setTimeout(() => {
+          confetti({
+            particleCount: 45,
+            angle: 60,
+            spread: 60,
+            origin: { x: 0.05, y: 0.7 },
+            colors
+          });
+          confetti({
+            particleCount: 45,
+            angle: 120,
+            spread: 60,
+            origin: { x: 0.95, y: 0.7 },
+            colors
+          });
+        }, 260);
+      }
+
+      function openGiftBox() {
+        if (isOpened || isOpening) return;
+        isOpening = true;
+        wiggleTime = 0.35;
+
+        // Auto-enable soft chimes if user hasn't toggled yet? Keep user in control, only play if sound is on
+        if (soundEnabled) {
+          playUnboxFanfare();
+        }
+
+        preUnboxHeader.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+        preUnboxControls.classList.add('hidden');
+
+        setTimeout(() => {
+          targetOpenProgress = 1;
+          isOpened = true;
+          isOpening = false;
+
+          spawnGlowingHearts(18);
+          launchConfettiBurst();
+
+          startAmbientCelebration();
+
+          setTimeout(() => {
+            postUnboxControls.classList.remove('hidden');
+            showLetterCard(true);
+            startTypewriter(config.message);
+          }, 680);
+        }, 320);
+      }
+
+      function rewrapGiftBox() {
+        isOpened = false;
+        isOpening = false;
+        targetOpenProgress = 0;
+        clearFloatingHearts();
+        showLetterCard(false);
+
+        postUnboxControls.classList.add('hidden');
+        preUnboxHeader.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+        preUnboxControls.classList.remove('hidden');
+
+        stopAmbientCelebration();
+        if (typingTimer) {
+          clearInterval(typingTimer);
+          typingTimer = null;
+        }
+        typedMessageEl.innerHTML = '';
+        if (soundEnabled) playSparkleChime();
+      }
+
+      function showLetterCard(visible) {
+        letterVisible = visible;
+        if (visible) {
+          letterCard.classList.remove('hidden');
+          toggleLetterLabel.textContent = 'Hide Letter';
+        } else {
+          letterCard.classList.add('hidden');
+          toggleLetterLabel.textContent = 'Read Letter';
+        }
+      }
+
+      function startAmbientCelebration() {
+        if (!celebrationFx) return;
+        celebrationFx.innerHTML = '';
+        celebrationFx.classList.remove('hidden');
+        const symbols = ['❤️', '✨', '💗', '🎀', '💖', '🌟', '💕'];
+        for (let i = 0; i < 22; i++) {
+          const span = document.createElement('span');
+          span.className = 'float-particle';
+          span.textContent = symbols[i % symbols.length];
+          span.style.left = (Math.random() * 96 + 2) + '%';
+          span.style.fontSize = (13 + Math.random() * 14) + 'px';
+          span.style.setProperty('--dur', (5.5 + Math.random() * 5.5) + 's');
+          span.style.setProperty('--delay', (Math.random() * 5) + 's');
+          span.style.setProperty('--drift', ((Math.random() - 0.5) * 90) + 'px');
+          span.style.setProperty('--rot', ((Math.random() - 0.5) * 60) + 'deg');
+          celebrationFx.appendChild(span);
+        }
+
+        if (ambientCelebrateTimer) clearInterval(ambientCelebrateTimer);
+        ambientCelebrateTimer = setInterval(() => {
+          if (!isOpened) return;
+          spawnGlowingHearts(2);
+          if (typeof confetti === 'function') {
+            confetti({
+              particleCount: 18,
+              spread: 65,
+              startVelocity: 26,
+              ticks: 140,
+              origin: { x: Math.random() * 0.7 + 0.15, y: 0.78 },
+              colors: ['#ff4d8d', '#f8d58c', '#ffe5ec', '#f472b6']
+            });
+          }
+        }, 4200);
+      }
+
+      function stopAmbientCelebration() {
+        if (celebrationFx) {
+          celebrationFx.classList.add('hidden');
+          celebrationFx.innerHTML = '';
+        }
+        if (ambientCelebrateTimer) {
+          clearInterval(ambientCelebrateTimer);
+          ambientCelebrateTimer = null;
+        }
+      }
+
+      function startTypewriter(fullText) {
+        if (typingTimer) {
+          clearInterval(typingTimer);
+          typingTimer = null;
+        }
+        typedMessageEl.innerHTML = '';
+        const paragraphs = fullText
+          .split(/\n\s*\n/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+
+        const leftCol = document.createElement('div');
+        leftCol.className = 'space-y-2';
+        const rightCol = document.createElement('div');
+        rightCol.className = 'space-y-2 flex flex-col justify-between';
+
+        const splitIdx = Math.ceil(paragraphs.length / 2);
+
+        paragraphs.forEach((para, idx) => {
+          const p = document.createElement('p');
+          const isFirst = idx === 0;
+          const isLast = idx === paragraphs.length - 1 && paragraphs.length > 1;
+          p.className =
+            'letter-para whitespace-pre-line ' +
+            (isFirst
+              ? 'font-semibold text-amber-100 text-[12px] sm:text-[13.5px]'
+              : isLast
+              ? 'letter-finale rounded-2xl px-3 py-2 font-medium text-amber-100'
+              : 'text-pink-50/92');
+          p.style.animationDelay = (idx * 0.14) + 's';
+          p.textContent = para;
+
+          if (idx < splitIdx) {
+            leftCol.appendChild(p);
+          } else {
+            rightCol.appendChild(p);
+          }
+        });
+
+        typedMessageEl.appendChild(leftCol);
+        if (rightCol.children.length > 0) {
+          typedMessageEl.appendChild(rightCol);
+        }
+      }
+
+      function renderPromise() {
+        promiseCounter.textContent = `Promise ${promiseIndex + 1} of ${PROMISES.length}`;
+        promiseText.textContent = `"${PROMISES[promiseIndex]}"`;
+      }
+
+      // --- Pointer / Touch Orbit + Click Raycast ---
+      function bindCanvasEvents() {
+        const el = renderer.domElement;
+
+        el.addEventListener('pointerdown', (e) => {
+          isDragging = true;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+          pointerDownX = e.clientX;
+          pointerDownY = e.clientY;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+
+          targetRotY += dx * 0.0085;
+          targetRotX = Math.max(-0.35, Math.min(0.65, targetRotX + dy * 0.006));
+        });
+
+        window.addEventListener('pointerup', (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          const dist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+          if (dist < 7) {
+            handleCanvasTap(e);
+          }
+        });
+      }
+
+      function handleCanvasTap(e) {
+        if (!camera || !giftGroup) return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(giftGroup.children, true);
+
+        if (!isOpened && hits.length > 0) {
+          openGiftBox();
+        } else if (isOpened) {
+          // Tapping anywhere after opening spawns extra floating hearts
+          spawnGlowingHearts(4);
+          if (soundEnabled) playSparkleChime();
+        }
+      }
+
+      function onWindowResize() {
+        if (!camera || !renderer) return;
+        const w = container.clientWidth || window.innerWidth;
+        const h = container.clientHeight || window.innerHeight;
+        camera.aspect = w / h;
+        // Pull camera back slightly on narrow mobile screens so box fits comfortably
+        camera.position.z = w < 640 ? 9.2 : 7.6;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+
+      function animate() {
+        animFrameId = requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.elapsedTime;
+
+        // Smooth camera rotation
+        if (!isDragging) {
+          targetRotY += dt * (isOpened ? 0.14 : 0.24);
+        }
+        currentRotY += (targetRotY - currentRotY) * 0.08;
+        currentRotX += (targetRotX - currentRotX) * 0.08;
+
+        if (giftGroup) {
+          giftGroup.rotation.y = currentRotY;
+          giftGroup.rotation.x = currentRotX;
+
+          // Anticipation wiggle right before popping open
+          let wiggleZ = 0;
+          if (wiggleTime > 0) {
+            wiggleTime = Math.max(0, wiggleTime - dt);
+            wiggleZ = Math.sin(elapsed * 42) * 0.14 * (wiggleTime / 0.35);
+          }
+          giftGroup.rotation.z = wiggleZ;
+
+          // Gentle levitation
+          const baseHeight = isOpened ? -1.45 : -0.32;
+          giftGroup.position.y += (baseHeight + Math.sin(elapsed * 1.9) * 0.1 - giftGroup.position.y) * 0.06;
+
+          // Smooth open progress
+          openProgress += (targetOpenProgress - openProgress) * 0.075;
+
+          // Lid pops up, tilts back, and floats gracefully aside
+          lidGroup.position.y = 0.96 + openProgress * 2.15;
+          lidGroup.position.z = -openProgress * 1.35;
+          lidGroup.rotation.x = -openProgress * 0.92;
+          lidGroup.rotation.z = openProgress * 0.18;
+
+          // Bow rises slightly above lid
+          bowGroup.position.y = 0.34 + openProgress * 0.45;
+          bowGroup.rotation.y = openProgress * 1.4;
+
+          // Inner golden glow intensifies
+          boxLight.intensity = 0.25 + openProgress * 3.4 + Math.sin(elapsed * 4) * 0.2 * openProgress;
+          innerGlowMesh.material.opacity = openProgress * (0.72 + Math.sin(elapsed * 3.5) * 0.15);
+        }
+
+        // Starfield slow rotation
+        if (starPoints) {
+          starPoints.rotation.y = elapsed * 0.025;
+          starPoints.rotation.x = Math.sin(elapsed * 0.05) * 0.05;
+        }
+
+        // Ambient sparkles orbit
+        sparkleParticles.forEach((sp) => {
+          const d = sp.userData;
+          d.angle += dt * d.speed;
+          sp.position.x = Math.cos(d.angle) * d.radius;
+          sp.position.z = Math.sin(d.angle) * d.radius;
+          sp.position.y = d.baseY + Math.sin(elapsed * 2 + d.phase) * 0.25;
+          sp.rotation.y += dt * 1.5;
+          sp.rotation.x += dt * 1.1;
+        });
+
+        // Glowing 3D Hearts physics & gentle orbit
+        floatingHearts.forEach((h) => {
+          const d = h.userData;
+          d.age += dt;
+          if (!d.settled) {
+            h.position.x += d.vx;
+            h.position.y += d.vy;
+            h.position.z += d.vz;
+            d.vy *= 0.985;
+            if (h.position.y >= d.targetY || d.age > 1.8) {
+              d.settled = true;
+              d.orbitAngle = Math.atan2(h.position.z, h.position.x);
+              d.orbitRadius = Math.max(1.5, Math.hypot(h.position.x, h.position.z));
+            }
+          } else {
+            d.orbitAngle += dt * 0.28;
+            h.position.x += (Math.cos(d.orbitAngle) * d.orbitRadius - h.position.x) * 0.03;
+            h.position.z += (Math.sin(d.orbitAngle) * d.orbitRadius - h.position.z) * 0.03;
+            h.position.y = d.targetY + Math.sin(elapsed * 1.8 + d.bobPhase) * 0.22;
+          }
+          h.rotation.y += d.spinSpeed + dt * 0.6;
+          const pulse = 1 + Math.sin(elapsed * 3.2 + d.bobPhase) * 0.08;
+          h.scale.setScalar(d.baseScale * pulse);
+        });
+
+        renderer.render(scene, camera);
+      }
+
+      // --- Event Wiring ---
+      unwrapBtn.addEventListener('click', openGiftBox);
+
+      celebrateBtn.addEventListener('click', () => {
+        spawnGlowingHearts(10);
+        launchConfettiBurst();
+        if (soundEnabled) playSparkleChime();
+      });
+
+      toggleLetterBtn.addEventListener('click', () => {
+        showLetterCard(!letterVisible);
+      });
+
+      minimizeLetterBtn.addEventListener('click', () => {
+        showLetterCard(false);
+      });
+
+      rewrapBtn.addEventListener('click', rewrapGiftBox);
+
+      soundToggleBtn.addEventListener('click', () => {
+        setSoundEnabled(!soundEnabled);
+      });
+
+      // Tabs
+      tabLetterBtn.addEventListener('click', () => {
+        panelLetter.classList.remove('hidden');
+        panelPromises.classList.add('hidden');
+        panelPromises.classList.remove('flex');
+        tabLetterBtn.className =
+          'py-1 px-2.5 rounded-lg text-[11px] sm:text-xs font-medium transition bg-gradient-to-r from-pink-500/40 to-amber-500/30 text-white border border-pink-300/30';
+        tabPromisesBtn.className =
+          'py-1 px-2.5 rounded-lg text-[11px] sm:text-xs font-medium transition text-pink-200/75 hover:text-white';
+      });
+
+      tabPromisesBtn.addEventListener('click', () => {
+        panelLetter.classList.add('hidden');
+        panelPromises.classList.remove('hidden');
+        panelPromises.classList.add('flex');
+        tabPromisesBtn.className =
+          'py-1 px-2.5 rounded-lg text-[11px] sm:text-xs font-medium transition bg-gradient-to-r from-pink-500/40 to-amber-500/30 text-white border border-pink-300/30';
+        tabLetterBtn.className =
+          'py-1 px-2.5 rounded-lg text-[11px] sm:text-xs font-medium transition text-pink-200/75 hover:text-white';
+        renderPromise();
+      });
+
+      prevPromiseBtn.addEventListener('click', () => {
+        promiseIndex = (promiseIndex - 1 + PROMISES.length) % PROMISES.length;
+        renderPromise();
+      });
+
+      nextPromiseBtn.addEventListener('click', () => {
+        promiseIndex = (promiseIndex + 1) % PROMISES.length;
+        renderPromise();
+      });
+
+      sendHeartPromiseBtn.addEventListener('click', () => {
+        spawnGlowingHearts(6);
+        if (typeof confetti === 'function') {
+          confetti({
+            particleCount: 28,
+            spread: 55,
+            origin: { y: 0.65 },
+            colors: ['#ff4d8d', '#f8d58c', '#ffe5ec']
+          });
+        }
+        if (soundEnabled) playSparkleChime();
+        showToast('Sent glowing hearts into 2027!');
+      });
+
+      // Personalize Modal
+      function openCustomizeModal() {
+        inputRecipient.value = config.recipient;
+        inputSender.value = config.sender;
+        inputMessage.value = config.message;
+        customizeModal.classList.remove('hidden');
+      }
+
+      function closeCustomizeModal() {
+        customizeModal.classList.add('hidden');
+      }
+
+      openCustomizeBtn.addEventListener('click', openCustomizeModal);
+      closeCustomizeBtn.addEventListener('click', closeCustomizeModal);
+      customizeModal.addEventListener('click', (e) => {
+        if (e.target === customizeModal) closeCustomizeModal();
+      });
+
+      resetDefaultBtn.addEventListener('click', () => {
+        inputRecipient.value = DEFAULT_CONFIG.recipient;
+        inputSender.value = DEFAULT_CONFIG.sender;
+        inputMessage.value = DEFAULT_CONFIG.message;
+      });
+
+      customizeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nextConfig = {
+          recipient: inputRecipient.value.trim() || DEFAULT_CONFIG.recipient,
+          sender: inputSender.value.trim() || DEFAULT_CONFIG.sender,
+          message: inputMessage.value.trim() || DEFAULT_CONFIG.message
+        };
+        saveConfig(nextConfig);
+        closeCustomizeModal();
+        showToast('Gift personalized for ' + nextConfig.recipient + '!');
+      });
+
+      // --- Init on Load ---
+      window.addEventListener('load', () => {
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+          lucide.createIcons();
+        }
+        applyConfigToUI();
+        renderPromise();
+        updateCountdown();
+        if (countdownTimer) clearInterval(countdownTimer);
+        countdownTimer = setInterval(updateCountdown, 1000);
+        initThreeScene();
+        onWindowResize();
+      });
+    })();
+  </script>
+</body>
+</html>
